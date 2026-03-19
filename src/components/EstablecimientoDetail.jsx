@@ -8,6 +8,11 @@ import {
   getEstablecimientosByCUI,
   getObrasByCUE
 } from '../services/api';
+import { 
+  AlertTriangle, Plus, MapPin, ClipboardList, School, ArrowLeft, 
+  Clock, ChevronUp, ChevronDown, FileText, Calendar, ChevronRight, 
+  CheckCircle, Play, Package, Box, CheckSquare, X, RotateCcw, Lock 
+} from 'lucide-react';
 import VisitaForm from './VisitaForm';
 import './EstablecimientoDetail.css';
 import fachadaImg from '../assets/escuela_fachada.png';
@@ -99,7 +104,7 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
     <div className="detail-container glass">
       {/* Header */}
       <div className="detail-header">
-        <button className="btn-back" onClick={onBack}>← Volver</button>
+        <button className="btn-back" onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ArrowLeft size={16} /> Volver</button>
         <div className="header-title">
           <h1>{establecimiento.establecimiento}</h1>
           <div className="badges-list">
@@ -107,8 +112,9 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
             <span className="badge badge-cui">CUI (Edificio): {establecimiento.cui || 'S/D'}</span>
           </div>
         </div>
-        <button className={`btn-action btn-add-visita ${!hasVisitsThisYear ? 'pulse-alert' : ''}`} onClick={() => setShowForm(true)}>
-          {!hasVisitsThisYear ? '⚠️ Evaluar Edificio' : '➕ Registrar Visita'}
+        <button className={`btn-action btn-add-visita ${!hasVisitsThisYear ? 'pulse-alert' : ''}`} onClick={() => setShowForm(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          {!hasVisitsThisYear ? <AlertTriangle size={15} /> : <Plus size={16} />}
+          <span>{!hasVisitsThisYear ? 'Evaluar Edificio' : 'Registrar Visita'}</span>
         </button>
       </div>
 
@@ -138,7 +144,7 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
               </div>
 
               {/* Bloque Infraestructura (CUI) */}
-              <div className="info-card info-card-highlight">
+              <div className="info-card">
                 <h3>Infraestructura Compartida (CUI)</h3>
                 <div className="info-item"><label>Dirección:</label> <span>{edificio?.direccion}</span></div>
                 <div className="info-item"><label>Nomenclatura:</label> <span className="catastral-code">{edificio?.nomenclatura || 'S/D'}</span></div>
@@ -176,11 +182,11 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                       width="100%" height="150" frameBorder="0" scrolling="no" marginHeight="0" marginWidth="0" 
                       src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(edificio.longitud)-0.01},${Number(edificio.latitud)-0.01},${Number(edificio.longitud)+0.01},${Number(edificio.latitud)+0.01}&layer=mapnik&marker=${edificio.latitud},${edificio.longitud}`}
                     ></iframe>
-                    <a href={`https://www.google.com/maps/search/?api=1&query=${edificio.latitud},${edificio.longitud}`} target="_blank" rel="noopener noreferrer" className="btn-map">
-                      📍 Ver en Google Maps
+                    <a href={`https://www.google.com/maps/search/?api=1&query=${edificio.latitud},${edificio.longitud}`} target="_blank" rel="noopener noreferrer" className="btn-map" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', justifyContent: 'center' }}>
+                      <MapPin size={15} /> Ver en Google Maps
                     </a>
-                    <button type="button" className="btn-map btn-view-visitas" style={{ width: '100%', marginTop: '0.4rem' }} onClick={() => onViewVisitasGlobal(establecimiento.cue)}>
-                      📝 Ver Historial de Visitas ({visitas.length})
+                    <button type="button" className="btn-map btn-view-visitas" style={{ width: '100%', marginTop: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem', justifyContent: 'center' }} onClick={() => onViewVisitasGlobal(establecimiento.cue)}>
+                      <ClipboardList size={15} /> Ver Historial de Visitas ({visitas.length})
                     </button>
                   </div>
                 ) : <p className="empty-msg">Coordenadas no disponibles.</p>}
@@ -189,7 +195,7 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
 
             {otrasEscuelas.length > 0 && (
               <div className="panel-sub-section shared-buildings">
-                <h3>🏫 Instituciones que comparten este Edificio (CUI)</h3>
+                <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><School size={18} color="#d97706" /> Instituciones que comparten este Edificio (CUI)</h3>
                 <div className="shared-list">
                   {otrasEscuelas.map(e => (
                     <div key={e.cue} className="shared-item">
@@ -262,12 +268,12 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                                 </div>
                                 <div className="note-detail-box">
                                   <span className="note-detail">{n.detalle}</span>
-                                  <span className={`note-days ${getDelayClass(dias)}`}>
-                                    ⏳ {n.estado === 'FINALIZADA' ? `Resuelto en ${dias} días` : `${dias} días transcurridos`}
+                                  <span className={`note-days ${getDelayClass(dias)}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                                    <Clock size={12} /> {n.estado === 'FINALIZADA' ? `Resuelto en ${dias} días` : `${dias} días transcurridos`}
                                   </span>
                                 </div>
                                 <div className="note-toggle-icon">
-                                  {isExpanded ? '▲' : '▼'}
+                                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                                 </div>
                               </div>
                               
@@ -276,15 +282,15 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                                 <div className="note-expanded-content">
                                   <div className="expanded-info-grid">
                                     <div className="expanded-info-item">
-                                      <label>📝 Descripción del Requerimiento:</label>
+                                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><FileText size={14} /> Descripción del Requerimiento:</label>
                                       <p>{n.descripcion || 'Se solicita inspección técnica de urgencia para evaluar la gravedad del daño informado por la dirección.'}</p>
                                     </div>
                                     <div className="expanded-info-item">
-                                      <label>🗓️ Historial de Movimientos:</label>
-                                      <ul className="mini-timeline">
-                                        <li>🔹 Nota ingresada el {n.fecha_inicio}</li>
-                                        {n.estado === 'EN_PROGRESO' && <li>🔹 Derivado a Técnico para Inspección</li>}
-                                        {n.estado === 'FINALIZADA' && <li>🔹 Visita completada e Informe cargado el {n.fecha_cierre || 'S/D'}</li>}
+                                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Calendar size={14} /> Historial de Movimientos:</label>
+                                      <ul className="mini-timeline" style={{ paddingLeft: '0.2rem' }}>
+                                        <li style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ChevronRight size={12} color="#ff8200" /> Nota ingresada el {n.fecha_inicio}</li>
+                                        {n.estado === 'EN_PROGRESO' && <li style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ChevronRight size={12} color="#ff8200" /> Derivado a Técnico para Inspección</li>}
+                                        {n.estado === 'FINALIZADA' && <li style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ChevronRight size={12} color="#ff8200" /> Visita completada e Informe cargado el {n.fecha_cierre || 'S/D'}</li>}
                                       </ul>
                                     </div>
                                   </div>
@@ -296,14 +302,14 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                                     </div>
                                     <div className="expanded-buttons">
                                       {n.estado === 'FINALIZADA' ? (
-                                        <button className="btn-small btn-disabled" disabled>✅ Inspección Finalizada</button>
+                                        <button className="btn-small btn-disabled" disabled style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><CheckCircle size={14} /> Inspección Finalizada</button>
                                       ) : n.estado === 'EN_PROGRESO' ? (
-                                        <button className="btn-small btn-inspect in-progress" onClick={() => handleGenerarVisita(n)}>
-                                          🛠️ Continuar Inspección
+                                        <button className="btn-small btn-inspect in-progress" onClick={() => handleGenerarVisita(n)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                                          <FileText size={14} /> Continuar Inspección
                                         </button>
                                       ) : (
-                                        <button className="btn-small btn-inspect" onClick={() => handleGenerarVisita(n)}>
-                                          ▶️ Iniciar Inspección
+                                        <button className="btn-small btn-inspect" onClick={() => handleGenerarVisita(n)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                                          <Play size={14} /> Iniciar Inspección
                                         </button>
                                       )}
                                     </div>
@@ -346,15 +352,15 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                         <h4>{v.asunto}</h4>
                         <span className="timeline-date">{v.fecha} - Técnico: {v.tecnico}</span>
                         {v.tipo === 'OBRA' ? (
-                          <span className="badge-tipo-visita" style={{ background: '#e6fffa', color: '#047857', border: '1px solid #b2f5ea' }}>🚧 Obra</span>
+                          <span className="badge-tipo-visita" style={{ background: '#e6fffa', color: '#047857', border: '1px solid #b2f5ea', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><HardHat size={13} /> Obra</span>
                         ) : v.tipo === 'PATRIMONIO' ? (
-                          <span className="badge-tipo-visita" style={{ background: '#eef2ff', color: '#3730a3', border: '1px solid #e0e7ff' }}>🪑 Patrimonio</span>
+                          <span className="badge-tipo-visita" style={{ background: '#eef2ff', color: '#3730a3', border: '1px solid #e0e7ff', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Box size={13} /> Patrimonio</span>
                         ) : v.tipo === 'MODULARES' ? (
-                          <span className="badge-tipo-visita" style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fef3c7' }}>📦 Módulo</span>
+                          <span className="badge-tipo-visita" style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Package size={13} /> Módulo</span>
                         ) : v.expediente ? (
-                          <span className="badge-tipo-visita ticket">🛠️ Atiende Nota</span>
+                          <span className="badge-tipo-visita ticket" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={13} /> Atiende Nota</span>
                         ) : (
-                          <span className="badge-tipo-visita audit">📋 Auditoría General</span>
+                          <span className="badge-tipo-visita audit" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><CheckSquare size={13} /> Auditoría General</span>
                         )}
                       </div>
                       {v.expediente && <span className="timeline-exp">Exp / Nota: {v.expediente}</span>}
@@ -400,13 +406,14 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
         {activeTab === 'obras' && (
           <div className="tab-pane">
             <div className="section-header-flex" style={{ marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: 0 }}>🚧 Plan de Obras y Mejoras ({obras.length})</h3>
+              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' }}><HardHat size={18} /> Plan de Obras y Mejoras ({obras.length})</h3>
               <button 
                 className="btn-small btn-inspect" 
-                style={{ background: showObraForm ? '#e53e3e' : '#38a169', color: '#fff', border: 'none' }}
+                style={{ background: showObraForm ? '#e53e3e' : '#38a169', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
                 onClick={() => setShowObraForm(!showObraForm)}
               >
-                {showObraForm ? '✕ Cancelar' : '➕ Registrar Nueva Obra'}
+                {showObraForm ? <X size={14} /> : <Plus size={14} />}
+                <span>{showObraForm ? 'Cancelar' : 'Registrar Nueva Obra'}</span>
               </button>
             </div>
 
@@ -444,8 +451,8 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                     <div className="timeline-header">
                       <h4>{o.nombre}</h4>
                       <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                        <span className={`status-badge ${o.prioridad === 'URGENTE' || o.prioridad === 'ALTA' ? 'danger' : 'regular'}`} style={{ whiteSpace: 'nowrap', fontStyle: 'normal' }}>
-                          🚨 {o.prioridad || 'NORMAL'}
+                        <span className={`status-badge ${o.prioridad === 'URGENTE' || o.prioridad === 'ALTA' ? 'danger' : 'regular'}`} style={{ whiteSpace: 'nowrap', fontStyle: 'normal', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <AlertTriangle size={12} /> {o.prioridad || 'NORMAL'}
                         </span>
                         <span className={`status-badge ${o.estado === 'EJECUCIÓN' ? 'entregado' : 'regular'}`} style={{ whiteSpace: 'nowrap' }}>
                           {o.estado}
@@ -454,8 +461,8 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                     </div>
                     <p className="timeline-comentarios" style={{ fontSize: '0.88rem', color: '#4a5568', margin: 0 }}>Empresa: <b>{o.empresa}</b></p>
                     <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.2rem', marginBottom: '0.5rem' }}>
-                      {o.expediente_origen && <span style={{ fontSize: '0.75rem', color: '#718096' }}>📄 Exp: <b>{o.expediente_origen}</b></span>}
-                      {o.resolucion && <span style={{ fontSize: '0.75rem', color: '#718096' }}>📜 Res: <b>{o.resolucion}</b></span>}
+                      {o.expediente_origen && <span style={{ fontSize: '0.75rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={12} /> Exp: <b>{o.expediente_origen}</b></span>}
+                      {o.resolucion && <span style={{ fontSize: '0.75rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={12} /> Res: <b>{o.resolucion}</b></span>}
                     </div>
                     
                     <div className="surface-stats" style={{ marginTop: '0.5rem' }}>
@@ -471,7 +478,7 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                     {/* Hitos de Inspección */}
                     {o.controles && (
                       <div className="obras-controles" style={{ marginTop: '1.25rem', borderTop: '1px dashed #edf2f7', paddingTop: '0.75rem' }}>
-                        <label style={{ fontSize: '0.82rem', color: '#4a5568', fontWeight: 600, display: 'block', marginBottom: '0.6rem' }}>📋 Control de Inspecciones (Hitos)</label>
+                        <label style={{ fontSize: '0.82rem', color: '#4a5568', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.6rem' }}><CheckSquare size={14} /> Control de Inspecciones (Hitos)</label>
                         <div className="hitos-timeline" style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', padding: '0 0.5rem' }}>
                           <div className="hitos-line" style={{ position: 'absolute', top: '10px', left: '12%', right: '12%', height: '2px', background: '#e2e8f0', zIndex: 0 }}></div>
                           {o.controles.map((c, idx) => (
@@ -493,8 +500,8 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
 
                         {/* Botón rápido de Acción si hay pendientes */}
                         {o.controles.some(c => c.estado === 'PENDIENTE') && (
-                          <button className="btn-small btn-inspect" style={{ width: '100%', justifyContent: 'center', marginTop: '0.75rem', fontSize: '0.75rem' }}>
-                            ➕ Registrar Siguiente Visita de Control
+                          <button className="btn-small btn-inspect" style={{ width: '100%', justifyContent: 'center', marginTop: '0.75rem', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                            <Plus size={13} /> Registrar Siguiente Visita de Control
                           </button>
                         )}
                       </div>
@@ -543,8 +550,9 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                   <div key={p.id} className="info-card card-bg">
                     <div className="timeline-header" style={{ alignItems: 'flex-start' }}>
                       <h4 style={{ margin: 0 }}>{p.articulo}</h4>
-                      <span className={`status-badge ${p.estado === 'BUENO' ? 'entregado' : p.estado === 'PARA_REPARAR' ? 'regular' : 'danger'}`} style={{ whiteSpace: 'nowrap' }}>
-                        {p.estado === 'BUENO' ? '🟢 EN ESCUELA' : p.estado === 'PARA_REPARAR' ? '🟡 RETIRADO (Taller)' : '🔴 DE BAJA'}
+                      <span className={`status-badge ${p.estado === 'BUENO' ? 'entregado' : p.estado === 'PARA_REPARAR' ? 'regular' : 'danger'}`} style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: p.estado === 'BUENO' ? '#10b981' : p.estado === 'PARA_REPARAR' ? '#f59e0b' : '#ef4444' }}></span>
+                        {p.estado === 'BUENO' ? 'EN ESCUELA' : p.estado === 'PARA_REPARAR' ? 'RETIRADO (Taller)' : 'DE BAJA'}
                       </span>
                     </div>
                     
@@ -555,8 +563,8 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                     </div>
 
                     {p.expediente && (
-                      <div style={{ marginTop: '0.6rem', background: '#fffbeb', padding: '0.5rem', borderRadius: '6px', border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        <span style={{ fontSize: '0.8rem', color: '#b45309', fontWeight: 600 }}>🛠️ Vinculado a Nota: {p.expediente}</span>
+                      <div style={{ marginTop: '0.6rem', background: '#fffbeb', padding: '0.5rem', borderRadius: '6px', border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <FileText size={14} color="#b45309" /> <span style={{ fontSize: '0.8rem', color: '#b45309', fontWeight: 600 }}>Vinculado a Nota: {p.expediente}</span>
                       </div>
                     )}
 
@@ -569,13 +577,13 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
                     <div style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #edf2f7', display: 'flex', gap: '0.5rem' }}>
                       {p.estado === 'BUENO' ? (
                         <>
-                          <button className="btn-small btn-inspect" style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem' }}>🛠️ Enviar a Reparar</button>
-                          <button className="btn-small" style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem', background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' }}>❌ Dar de Baja</button>
+                          <button className="btn-small btn-inspect" style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={13} /> Enviar a Reparar</button>
+                          <button className="btn-small" style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem', background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><X size={13} /> Dar de Baja</button>
                         </>
                       ) : p.estado === 'PARA_REPARAR' ? (
-                        <button className="btn-small btn-inspect entregado" style={{ width: '100%', justifyContent: 'center' }}>↩️ Registrar Retorno de Taller</button>
+                        <button className="btn-small btn-inspect entregado" style={{ width: '100%', justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.3rem' }}><RotateCcw size={14} /> Registrar Retorno de Taller</button>
                       ) : (
-                        <button className="btn-small btn-disabled" disabled style={{ width: '100%', justifyContent: 'center' }}>🔒 Bien de Baja Definitiva</button>
+                        <button className="btn-small btn-disabled" disabled style={{ width: '100%', justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Lock size={14} /> Bien de Baja Definitiva</button>
                       )}
                     </div>
                   </div>

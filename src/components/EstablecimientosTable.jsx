@@ -1,11 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { getEstablecimientos, getVisitasGlobal, getNotasGlobal, getObras } from '../services/api';
+import { AlertTriangle, HardHat, FileText, MapPin, GraduationCap, AlertCircle } from 'lucide-react';
 import './EstablecimientosTable.css';
 
 export default function EstablecimientosTable({ onViewDetails }) {
   const [establecimientos, setEstablecimientos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterDepto, setFilterDepto] = useState('todos');
+  const [filterNivel, setFilterNivel] = useState('todos');
+  const [filterAlerta, setFilterAlerta] = useState('todos');
+
+  // Opciones únicas dinámicas para selectores
+  const departamentos = [...new Set(establecimientos.map(e => e.departamento))].filter(Boolean).sort();
+  const niveles = [...new Set(establecimientos.map(e => e.nivel))].filter(Boolean).sort();
 
   useEffect(() => {
     const loadData = async () => {
@@ -27,13 +35,15 @@ export default function EstablecimientosTable({ onViewDetails }) {
           const hasVisitThisYear = vEst.some(v => v.fecha && v.fecha.startsWith(currentYear));
 
           const alerts = [];
-          if (!hasVisitThisYear) alerts.push({ type: 'warning', text: '⚠️ Falta Visita Anual' });
+          if (!hasVisitThisYear) {
+            alerts.push({ type: 'warning', text: 'Falta Visita', icon: <AlertTriangle size={13} /> });
+          }
           if (nEst.some(n => n.estado === 'PENDIENTE' || n.estado === 'EN_PROGRESO')) {
             const count = nEst.filter(n => n.estado === 'PENDIENTE' || n.estado === 'EN_PROGRESO').length;
-            alerts.push({ type: 'danger', text: `🚨 ${count} Nota/s` });
+            alerts.push({ type: 'danger', text: `${count} Notas`, icon: <FileText size={13} /> });
           }
           if (oEst.some(o => o.estado === 'EJECUCIÓN')) {
-            alerts.push({ type: 'success', text: '🚧 Obra Activa' });
+            alerts.push({ type: 'success', text: 'Obra Activa', icon: <HardHat size={13} /> });
           }
 
           return { ...est, alerts };
@@ -49,11 +59,24 @@ export default function EstablecimientosTable({ onViewDetails }) {
     loadData();
   }, []);
 
-  const filteredItems = establecimientos.filter(est => 
-    est.establecimiento.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    est.cue.includes(searchTerm) ||
-    est.departamento.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredItems = establecimientos.filter(est => {
+    const matchesSearch = est.establecimiento.toLowerCase().includes(searchTerm.toLowerCase()) || est.cue.includes(searchTerm);
+    const matchesDepto = filterDepto === 'todos' || est.departamento === filterDepto;
+    const matchesNivel = filterNivel === 'todos' || est.nivel === filterNivel;
+    
+    let matchesAlerta = true;
+    if (filterAlerta !== 'todos') {
+      if (filterAlerta === 'sin_visita') {
+        matchesAlerta = est.alerts.some(a => a.type === 'warning');
+      } else if (filterAlerta === 'notas') {
+        matchesAlerta = est.alerts.some(a => a.type === 'danger');
+      } else if (filterAlerta === 'obras') {
+        matchesAlerta = est.alerts.some(a => a.type === 'success' || a.text === 'Obra Activa');
+      }
+    }
+
+    return matchesSearch && matchesDepto && matchesNivel && matchesAlerta;
+  });
 
   if (loading) {
     return (
@@ -71,14 +94,41 @@ export default function EstablecimientosTable({ onViewDetails }) {
           <h2>Establecimientos</h2>
           <p className="subtitle">Listado general de escuelas y colegios relevados.</p>
         </div>
-        <div className="header-actions">
+        <div className="header-actions" style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
           <input 
             type="text" 
-            placeholder="Buscar por nombre, CUE o dpto..." 
+            placeholder="Buscar por Nombre o CUE..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="search-input"
+            style={{ width: '220px', padding: '0.6rem 0.75rem' }}
           />
+
+          <div style={{ position: 'relative' }}>
+            <MapPin size={15} style={{ position: 'absolute', left: '10px', top: '12px', color: '#ff8200', pointerEvents: 'none' }} />
+            <select value={filterDepto} onChange={(e) => setFilterDepto(e.target.value)} className="search-input" style={{ width: '185px', cursor: 'pointer', padding: '0.6rem 0.5rem 0.6rem 2.2rem' }}>
+              <option value="todos">Todos los Deptos</option>
+              {departamentos.map(d => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </div>
+
+          <div style={{ position: 'relative' }}>
+            <GraduationCap size={16} style={{ position: 'absolute', left: '10px', top: '12px', color: '#ff8200', pointerEvents: 'none' }} />
+            <select value={filterNivel} onChange={(e) => setFilterNivel(e.target.value)} className="search-input" style={{ width: '185px', cursor: 'pointer', padding: '0.6rem 0.5rem 0.6rem 2.2rem' }}>
+              <option value="todos">Todos los Niveles</option>
+              {niveles.map(n => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+
+          <div style={{ position: 'relative' }}>
+            <AlertCircle size={15} style={{ position: 'absolute', left: '10px', top: '12px', color: '#ff8200', pointerEvents: 'none' }} />
+            <select value={filterAlerta} onChange={(e) => setFilterAlerta(e.target.value)} className="search-input" style={{ width: '175px', cursor: 'pointer', padding: '0.6rem 0.5rem 0.6rem 2.2rem' }}>
+              <option value="todos">Todas Alertas</option>
+              <option value="sin_visita">Falta Visita Anual</option>
+              <option value="notas">Notas Pendientes</option>
+              <option value="obras">Obras Activas</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -119,8 +169,9 @@ export default function EstablecimientosTable({ onViewDetails }) {
                 <td>
                   <div style={{ display: 'flex', gap: '0.25rem', flexWrap: 'wrap' }}>
                     {est.alerts && est.alerts.map((a, idx) => (
-                      <span key={idx} className={`status-badge ${a.type === 'warning' ? 'regular' : a.type === 'danger' ? 'danger' : 'entregado'}`} style={{ fontSize: '0.62rem', padding: '0.25rem 0.5rem', whiteSpace: 'nowrap', textTransform: 'none' }}>
-                        {a.text}
+                      <span key={idx} className={`status-badge ${a.type === 'warning' ? 'regular' : a.type === 'danger' ? 'danger' : 'entregado'}`} style={{ fontSize: '0.62rem', padding: '0.25rem 0.5rem', whiteSpace: 'nowrap', textTransform: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                        {a.icon}
+                        <span>{a.text}</span>
                       </span>
                     ))}
                     {est.alerts && est.alerts.length === 0 && <span style={{ color: '#a0aec0', fontSize: '0.7rem' }}>Sin Alertas</span>}
