@@ -1,0 +1,109 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  padding: 1.5rem 4rem; /* Un poco más compacto */
+  z-index: 1000;
+  border-radius: 0;
+  border: none;
+  background: var(--primary-color);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.nav-container {
+  width: 100%;
+  margin: 0; 
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+}
+
+.nav-img {
+  height: 42px; /* Ligeramente más bajo para dar aire visual */
+  width: auto;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.25rem; /* Ajuste para dar cabida a 9 items */
+  list-style: none;
+}
+
+.nav-links a {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.92rem; /* Ligeramente más pequeña para legibilidad */
+  opacity: 0.88;
+  transition: all 0.2s ease;
+  white-space: nowrap; /* Evitar que se partan palabras individuales */
+}
+
+.nav-links a:hover, .nav-links a.active {
+  opacity: 1;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-sync {
+  background: #ff4d4d;
+  color: #ffffff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-shadow: 0 4px 10px rgba(255, 77, 77, 0.2);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); box-shadow: 0 6px 15px rgba(255, 77, 77, 0.4); }
+  100% { transform: scale(1); }
+}
+
+.btn-secondary-nav {
+  background: #ffffff;
+  color: var(--primary-color);
+  padding: 0.6rem 1.4rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: none;
+}
+
+.btn-secondary-nav:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 1200px) {
+  .nav-links {
+    gap: 0.8rem;
+  }
+  .nav-links a {
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .nav-links {
+    display: none; /* Simplificado o menú hamburguesa (pendiente) */
+  }
+}

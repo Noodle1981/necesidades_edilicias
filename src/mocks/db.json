@@ -1,0 +1,311 @@
+{
+  "establecimientos": [
+    {
+      "id": "700038100",
+      "cue": "700038100",
+      "cui": "7000001",
+      "establecimiento": "VILLICUM",
+      "nivel": "EDUCACIÓN PRIMARIA",
+      "turno": "TURNO MAÑANA, TURNO TARDE",
+      "matricula_2024": 570,
+      "capacidad_alumnos": 520,
+      "secciones": 24,
+      "aulas": 12,
+      "total_aulas": 36,
+      "directores": "AVILA, Gladys Verónica \nCASTRO, Silvia Viviana ",
+      "cel_directivo": "2645066578\n2644555950",
+      "mail_directivo": "gladysveronicaa@yahoo.com\nsilviavivianacastro6@gmail.com.ar"
+    },
+    {
+      "id": "700085100",
+      "cue": "700085100",
+      "cui": "7000001",
+      "establecimiento": "ENI Nº 17\nXELÚ",
+      "nivel": "EDUCACION INICIAL",
+      "turno": "TURNO MAÑANA, INTERTURNO (SIESTA), TURNO TARDE",
+      "matricula_2024": 216,
+      "capacidad_alumnos": 240,
+      "secciones": 12,
+      "aulas": 4,
+      "total_aulas": 16,
+      "directores": "PALACIO, Fanny GAbriela",
+      "cel_directivo": "2644860940",
+      "mail_directivo": "palaciosfanny351@gmail.com"
+    }
+  ],
+  "edificios": [
+    {
+      "id": "7000001",
+      "cui": "7000001",
+      "departamento": "ALBARDON",
+      "direccion": "MAESTRO ACIAR S/N Campo Afuera.",
+      "cp": "4519",
+      "zona": "D",
+      "suministro_luz": "20002472391",
+      "agua": "RED",
+      "cloacas": "NO",
+      "gas": "GARRAFA / ZEPPELIN",
+      "lenia": "NO",
+      "nomenclatura": "10-34-278-305-00-000",
+      "superficie_terreno": 11240,
+      "superficie_edificada": 2339,
+      "superficie_libre": 8901,
+      "latitud": -31.42225528,
+      "longitud": -68.5463778
+    }
+  ],
+  "visitas": [
+    {
+      "id": "v1",
+      "cue_establecimiento": "700038100",
+      "tecnico": "RICARDO",
+      "fecha": "2024-12-03",
+      "asunto": "PEDIDO DE MOBILIARIO",
+      "prioridad": "NORMAL",
+      "expediente": "0637/24",
+      "tipo": "NOTA",
+      "comentarios": "Se trabajó en inspección de techos y mobiliario."
+    },
+    {
+      "id": "v4",
+      "cue_establecimiento": "700038100",
+      "tecnico": "MARCELO",
+      "fecha": "2026-02-20",
+      "asunto": "Inspección 50% de Obra",
+      "comentarios": "Certificado de avance aprobado. Obra en mampostería fina.",
+      "tipo": "OBRA",
+      "expediente": "0637/24"
+    },
+    {
+      "id": "v5",
+      "cue_establecimiento": "700038100",
+      "tecnico": "RICARDO",
+      "fecha": "2026-03-01",
+      "asunto": "Retiro de Silla defectuosa",
+      "comentarios": "Se retira silla Patrimonio S045 para reparación soldadura en Taller.",
+      "tipo": "PATRIMONIO",
+      "expediente": "1231/25"
+    },
+    {
+      "id": "v3",
+      "cue_establecimiento": "700038100",
+      "tecnico": "RICARDO",
+      "fecha": "2026-03-05",
+      "asunto": "INSPECCIÓN DE CUBIERTAS (FILTRACIÓN)",
+      "prioridad": "ALTA",
+      "expediente": "1231/25",
+      "tipo": "NOTA",
+      "comentarios": "Se detectó fisura en conducto pluvial. Se requiere reparación por proveedor."
+    },
+    {
+      "id": "v2",
+      "cue_establecimiento": "700038100",
+      "tecnico": "MARCELO",
+      "fecha": "2026-03-10",
+      "asunto": "AUDITORÍA GENERAL DE INICIO DE CICLO",
+      "prioridad": "ALTA",
+      "tipo": "AUDITORIA",
+      "comentarios": "Inspección de rutina. Edificio en buenas condiciones generales, se detallan observaciones en acta."
+    }
+  ],
+  "notas": [
+    {
+      "id": "n1",
+      "cue_establecimiento": "700038100",
+      "expediente": "0637/24",
+      "fecha_inicio": "2025-01-15",
+      "detalle": "PEDIDO DE MOBILIARIO",
+      "prioridad": "NORMAL",
+      "estado": "FINALIZADA",
+      "fecha_cierre": "2025-01-20"
+    },
+    {
+      "id": "n2",
+      "cue_establecimiento": "700038100",
+      "expediente": "1231/25",
+      "fecha_inicio": "2026-03-01",
+      "detalle": "FILTRACIÓN EN TECHO TALLER",
+      "prioridad": "ALTA",
+      "estado": "EN_PROGRESO"
+    },
+    {
+      "id": "n3",
+      "cue_establecimiento": "700038100",
+      "expediente": "0045/26",
+      "fecha_inicio": "2026-03-10",
+      "detalle": "PROBLEMAS ELÉCTRICOS EN SUM",
+      "prioridad": "ALTA",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n4",
+      "cue_establecimiento": "700038100",
+      "expediente": "0088/26",
+      "fecha_inicio": "2026-03-17",
+      "detalle": "MANTENIMIENTO DE CALEFACCIÓN",
+      "prioridad": "NORMAL",
+      "estado": "EN_PROGRESO"
+    },
+    {
+      "id": "n5",
+      "cue_establecimiento": "700038100",
+      "expediente": "0092/26",
+      "fecha_inicio": "2026-03-18",
+      "detalle": "REPARACIÓN DE CARPINTERÍA",
+      "prioridad": "BAJA",
+      "estado": "FINALIZADA",
+      "fecha_cierre": "2026-03-19"
+    },
+    {
+      "id": "n6",
+      "cue_establecimiento": "700038100",
+      "expediente": "0101/26",
+      "fecha_inicio": "2026-03-10",
+      "detalle": "REVISIÓN DE GRIFERÍAS",
+      "prioridad": "BAJA",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n7",
+      "cue_establecimiento": "700038100",
+      "expediente": "0102/26",
+      "fecha_inicio": "2026-03-11",
+      "detalle": "PINTURA AULA 3",
+      "prioridad": "NORMAL",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n8",
+      "cue_establecimiento": "700038100",
+      "expediente": "0103/26",
+      "fecha_inicio": "2026-03-11",
+      "detalle": "DESMALEZADO PATIO",
+      "prioridad": "BAJA",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n9",
+      "cue_establecimiento": "700038100",
+      "expediente": "0104/26",
+      "fecha_inicio": "2026-03-12",
+      "detalle": "REPOSICIÓN DE VIDRIOS",
+      "prioridad": "ALTA",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n10",
+      "cue_establecimiento": "700038100",
+      "expediente": "0105/26",
+      "fecha_inicio": "2026-03-13",
+      "detalle": "LIMPIEZA DE CANALETAS",
+      "prioridad": "NORMAL",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n11",
+      "cue_establecimiento": "700038100",
+      "expediente": "0106/26",
+      "fecha_inicio": "2026-03-14",
+      "detalle": "CONTROL DE PLAGAS",
+      "prioridad": "BAJA",
+      "estado": "PENDIENTE"
+    },
+    {
+      "id": "n12",
+      "cue_establecimiento": "700038100",
+      "expediente": "0107/26",
+      "fecha_inicio": "2026-03-14",
+      "detalle": "REPARACIÓN CERRADURA PPAL",
+      "prioridad": "NORMAL",
+      "estado": "PENDIENTE"
+    }
+  ],
+  "solicitudes_deposito": [
+    {
+      "id": "sd1",
+      "cue_establecimiento": "700038100",
+      "tipo_solicitud": "MOBILIARIO",
+      "fecha_solicitud": "2024-12-05",
+      "fecha_entrega": "2024-12-10",
+      "items": [
+        { "articulo": "Mesa Escolar Doble", "cantidad": 7, "estado": "ENTREGADO" },
+        { "articulo": "Silla Escolar", "cantidad": 14, "estado": "ENTREGADO" }
+      ],
+      "origen": "Visita v1 (Mantenimiento)",
+      "estado": "ENTREGADO"
+    }
+  ],
+  "obras": [
+    {
+      "id": "ob1",
+      "cue_establecimiento": "700038100",
+      "nombre": "REFACCIÓN INTEGRAL DE GRUPO SANITARIO",
+      "empresa": "CONSTRUCTORA SAN JUAN S.R.L.",
+      "monto": "$ 18.520.000",
+      "avance_porcentaje": 70,
+      "fecha_inicio": "2026-01-15",
+      "fecha_fin_estimada": "2026-04-15",
+      "estado": "EJECUCIÓN",
+      "expediente_origen": "0637/24",
+      "resolucion": "RES-0842/26",
+      "prioridad": "ALTA",
+      "controles": [
+        { "hito": "Acta de Inicio", "estado": "REALIZADO", "fecha_visita": "2026-01-15", "tecnico": "RICARDO" },
+        { "hito": "Inspección 50%", "estado": "REALIZADO", "fecha_visita": "2026-02-20", "tecnico": "MARCELO" },
+        { "hito": "Recepción de Obra", "estado": "PENDIENTE" }
+      ]
+    },
+    {
+      "id": "ob2",
+      "cue_establecimiento": "700038100",
+      "nombre": "AMPLIACIÓN COMEDOR (NUEVA AULA)",
+      "empresa": "NORTE OBRAS S.A.",
+      "monto": "$ 32.100.000",
+      "avance_porcentaje": 15,
+      "fecha_inicio": "2026-03-01",
+      "fecha_fin_estimada": "2026-08-30",
+      "estado": "INICIADA",
+      "expediente_origen": "1231/25",
+      "resolucion": "RES-0915/26",
+      "prioridad": "NORMAL",
+      "controles": [        { "hito": "Acta de Inicio", "estado": "REALIZADO", "fecha_visita": "2026-03-01", "tecnico": "RICARDO" },
+        { "hito": "Inspección 50%", "estado": "PENDIENTE" },
+        { "hito": "Recepción de Obra", "estado": "PENDIENTE" }
+      ]
+    }
+  ],
+  "inventario_patrimonio": [
+    {
+      "id": "p1",
+      "cue_establecimiento": "700038100",
+      "articulo": "Mesa Escolar Doble",
+      "patrimonio_id": "PAT-700038100-M001",
+      "estado": "BUENO",
+      "ubicacion": "Aula 3",
+      "fecha_alta": "2018-03-10",
+      "origen": "Depósito Central"
+    },
+    {
+      "id": "p2",
+      "cue_establecimiento": "700038100",
+      "articulo": "Silla Escolar",
+      "patrimonio_id": "PAT-700038100-S045",
+      "estado": "PARA_REPARAR",
+      "ubicacion": "Retirado - Taller Central",
+      "expediente": "1231/25",
+      "fecha_retiro": "2026-03-05",
+      "origen": "Depósito Central"
+    },
+    {
+      "id": "p3",
+      "cue_establecimiento": "700038100",
+      "articulo": "Pizarrón Tiza",
+      "patrimonio_id": "PAT-700038100-P002",
+      "estado": "BAJA",
+      "ubicacion": "Retirado - Depósito",
+      "fecha_retiro": "2026-03-01",
+      "comentarios": "Rotura de marco de madera, peligroso.",
+      "origen": "Depósito Central"
+    }
+  ]
+}

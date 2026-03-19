@@ -1,0 +1,15 @@
+:root {
+  --bg-color: #ffffff;
+  --surface-color: #f8f9fa;
+  --primary-color: #ff8200; /* Naranja Institucional */
+  --primary-glow: rgba(255, 130, 0, 0.15);
+  --accent-color: #484a4e; /* Gris Detalles */
+  --text-main: #1a1a1c; /* Negro */
+  --text-muted: #484a4e; /* Gris */
+  --text-light: #ffffff; /* Blanco */
+  --border-color: rgba(72, 74, 78, 0.1);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(72, 74, 78, 0.12);
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --transition-speed: 0.3s;
+}
