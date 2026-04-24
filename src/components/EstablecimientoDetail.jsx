@@ -11,16 +11,17 @@ import {
 import { 
   AlertTriangle, Plus, MapPin, ClipboardList, School, ArrowLeft, 
   Clock, ChevronUp, ChevronDown, FileText, Calendar, ChevronRight, 
-  CheckCircle, Play, Package, Box, CheckSquare, X, RotateCcw, Lock 
+  CheckCircle, Play, Package, Box, CheckSquare, X, RotateCcw, Lock,
+  ExternalLink, Building2, UserCircle, HardHat
 } from 'lucide-react';
 import VisitaForm from './VisitaForm';
 import './EstablecimientoDetail.css';
 import fachadaImg from '../assets/escuela_fachada.png';
 import planoImg from '../assets/plano_arquitectura.png';
 
-export default function EstablecimientoDetail({ establecimiento, onBack, onViewVisitasGlobal }) {
+export default function EstablecimientoDetail({ establecimiento, onBack, onViewVisitasGlobal, initialShowForm = false }) {
   const [activeTab, setActiveTab] = useState('resumen');
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(initialShowForm);
   const [selectedNota, setSelectedNota] = useState(null); 
   const [expandedNotaId, setExpandedNotaId] = useState(null); // Acordeón de Notas
   const [filterStatus, setFilterStatus] = useState('TODOS'); // Filtro de Estado
@@ -81,7 +82,7 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
     return (
       <div className="loader-container">
         <div className="spinner"></div>
-        <p>Cargando información del edificio...</p>
+        <p>Cargando información detallada...</p>
       </div>
     );
   }
@@ -101,497 +102,537 @@ export default function EstablecimientoDetail({ establecimiento, onBack, onViewV
   const hasVisitsThisYear = visitas.some(v => v.fecha && v.fecha.startsWith(currentYear));
 
   return (
-    <div className="detail-container glass">
-      {/* Header */}
-      <div className="detail-header">
-        <button className="btn-back" onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ArrowLeft size={16} /> Volver</button>
-        <div className="header-title">
-          <h1>{establecimiento.establecimiento}</h1>
-          <div className="badges-list">
-            <span className="badge badge-cue">CUE: {establecimiento.cue}</span>
-            <span className="badge badge-cui">CUI (Edificio): {establecimiento.cui || 'S/D'}</span>
+    <div className="flex flex-col gap-6 w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
+      
+      {/* Top Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border border-orange-100 border-l-4 border-l-brand-orange">
+        <div className="flex items-start gap-4">
+          <button 
+            onClick={onBack}
+            className="p-3 rounded-2xl bg-gray-50 text-gray-400 hover:bg-brand-orange hover:text-white transition-all group"
+          >
+            <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
+          </button>
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <h1 className="text-2xl md:text-3xl font-black text-black tracking-tighter leading-tight">
+                {establecimiento.establecimiento}
+              </h1>
+              {!hasVisitsThisYear && (
+                <span className="bg-amber-100 text-amber-700 text-[10px] font-black px-2 py-1 rounded-lg border border-amber-200 uppercase tracking-widest flex items-center gap-1">
+                  <AlertTriangle size={12} /> Requiere Visita 2024
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <span className="bg-gray-100 text-gray-600 text-[10px] font-black px-3 py-1.5 rounded-xl border border-gray-200 uppercase tracking-widest">
+                CUE: {establecimiento.cue}
+              </span>
+              <span className="bg-orange-50 text-brand-orange text-[10px] font-black px-3 py-1.5 rounded-xl border border-orange-100 uppercase tracking-widest">
+                CUI: {establecimiento.cui || 'S/D'}
+              </span>
+            </div>
           </div>
         </div>
-        <button className={`btn-action btn-add-visita ${!hasVisitsThisYear ? 'pulse-alert' : ''}`} onClick={() => setShowForm(true)} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          {!hasVisitsThisYear ? <AlertTriangle size={15} /> : <Plus size={16} />}
-          <span>{!hasVisitsThisYear ? 'Evaluar Edificio' : 'Registrar Visita'}</span>
+        
+        <button 
+          onClick={() => setShowForm(true)}
+          className={`flex items-center justify-center gap-3 px-6 py-4 rounded-2xl font-black text-sm uppercase tracking-widest transition-all shadow-lg bg-brand-orange text-white shadow-orange-200 hover:brightness-110 ${!hasVisitsThisYear ? 'pulse-alert' : ''}`}
+        >
+          <Plus size={18} />
+          <span>Registrar Visita</span>
         </button>
       </div>
 
-      {/* Tabs */}
-      <div className="detail-tabs">
-        <button className={activeTab === 'resumen' ? 'active' : ''} onClick={() => setActiveTab('resumen')}>Resumen</button>
-        <button className={activeTab === 'visitas' ? 'active' : ''} onClick={() => setActiveTab('visitas')}>Mantenimiento ({visitas.length})</button>
-        <button className={activeTab === 'modulos' ? 'active' : ''} onClick={() => setActiveTab('modulos')}>Módulos ({solicitudes.length})</button>
-        <button className={activeTab === 'obras' ? 'active' : ''} onClick={() => setActiveTab('obras')}>Obras ({obras.length})</button>
-        <button className={activeTab === 'fotos' ? 'active' : ''} onClick={() => setActiveTab('fotos')}>Planos/Fotos</button>
-        <button className={activeTab === 'patrimonio' ? 'active' : ''} onClick={() => setActiveTab('patrimonio')}>Patrimonio ({inventario.length})</button>
-      </div>
-
-      {/* Content */}
-      <div className="detail-content">
-        {activeTab === 'resumen' && (
-          <div className="tab-pane">
-            <div className="info-grid">
-              {/* Bloque Institución (CUE) */}
-              <div className="info-card">
-                <h3>Datos de la Institución (CUE)</h3>
-                <div className="info-item"><label>Nivel:</label> <span>{establecimiento.nivel}</span></div>
-                <div className="info-item"><label>Turnos:</label> <span>{establecimiento.turno}</span></div>
-                <div className="info-item"><label>Matrícula 2024:</label> <span>{establecimiento.matricula_2024 || 'S/D'}</span></div>
-                <div className="info-item"><label>Aulas:</label> <span>{establecimiento.aulas || 'S/D'}</span></div>
-                <div className="info-item"><label>Directores:</label> <pre>{establecimiento.directores || 'S/D'}</pre></div>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        
+        {/* Sidebar Metadata - Left Side */}
+        <div className="lg:col-span-1 space-y-6 lg:sticky lg:top-24">
+          
+          {/* Institutional Info Card */}
+          <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100">
+              <h3 className="text-[10px] font-black text-black uppercase tracking-widest flex items-center gap-2">
+                <Building2 size={14} className="text-brand-orange" />
+                Institución
+              </h3>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="space-y-1">
+                <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Nivel / Modalidad</label>
+                <p className="text-sm font-bold text-black">{establecimiento.nivel}</p>
               </div>
-
-              {/* Bloque Infraestructura (CUI) */}
-              <div className="info-card">
-                <h3>Infraestructura Compartida (CUI)</h3>
-                <div className="info-item"><label>Dirección:</label> <span>{edificio?.direccion}</span></div>
-                <div className="info-item"><label>Nomenclatura:</label> <span className="catastral-code">{edificio?.nomenclatura || 'S/D'}</span></div>
-                <div className="info-item"><label>Gas:</label> <span>{edificio?.gas || 'S/D'}</span></div>
-                <div className="info-item"><label>Agua:</label> <span>{edificio?.agua || 'S/D'}</span></div>
-
-                {edificio?.superficie_terreno > 0 && (
-                  <div className="surface-stats">
-                    <label>Capacidad del Terreno</label>
-                    <div className="progress-bar-container">
-                      <div 
-                        className="progress-fill occupied" 
-                        style={{ width: `${(edificio.superficie_edificada / edificio.superficie_terreno) * 100}%` }}
-                      ></div>
-                    </div>
-                    <div className="surface-legends">
-                      <span className="legend-item occupied">
-                        <span className="dot"></span> Edificado: {edificio.superficie_edificada} m²
-                      </span>
-                      <span className="legend-item free">
-                        <span className="dot"></span> Libre: {edificio.superficie_libre} m²
-                      </span>
-                    </div>
-                  </div>
-                )}
+              <div className="space-y-1">
+                <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Turnos</label>
+                <p className="text-sm font-bold text-black">{establecimiento.turno}</p>
               </div>
+              <div className="space-y-1">
+                <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Matrícula Estimada</label>
+                <p className="text-sm font-bold text-black">{establecimiento.matricula_2024 || 'Sin datos'}</p>
+              </div>
+              <div className="space-y-1">
+                <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Directores</label>
+                <div className="flex items-start gap-2 bg-gray-50 p-3 rounded-xl border border-gray-100 mt-1">
+                  <UserCircle size={16} className="text-gray-400 mt-0.5" />
+                  <pre className="text-[11px] font-bold text-gray-600 font-sans whitespace-pre-wrap">{establecimiento.directores || 'S/D'}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
 
-              {/* Bloque Ubicación GPS (CUI) */}
-              <div className="info-card">
-                <h3>Ubicación GPS (Edificio)</h3>
-                {edificio?.latitud && edificio?.longitud ? (
-                  <div className="map-container">
+          {/* Location & Infrastructure Card */}
+          <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-gray-50/50 px-6 py-4 border-b border-gray-100">
+              <h3 className="text-[10px] font-black text-black uppercase tracking-widest flex items-center gap-2">
+                <MapPin size={14} className="text-brand-orange" />
+                Ubicación GPS
+              </h3>
+            </div>
+            <div className="p-6 space-y-5">
+              {edificio?.latitud && edificio?.longitud ? (
+                <div className="space-y-4">
+                  <div className="rounded-2xl overflow-hidden border border-gray-200 h-32 relative group">
                     <iframe 
                       title="Mapa Ubicación"
-                      width="100%" height="150" frameBorder="0" scrolling="no" marginHeight="0" marginWidth="0" 
-                      src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(edificio.longitud)-0.01},${Number(edificio.latitud)-0.01},${Number(edificio.longitud)+0.01},${Number(edificio.latitud)+0.01}&layer=mapnik&marker=${edificio.latitud},${edificio.longitud}`}
+                      width="100%" height="100%" frameBorder="0" scrolling="no"
+                      src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(edificio.longitud)-0.005},${Number(edificio.latitud)-0.005},${Number(edificio.longitud)+0.005},${Number(edificio.latitud)+0.005}&layer=mapnik&marker=${edificio.latitud},${edificio.longitud}`}
                     ></iframe>
-                    <a href={`https://www.google.com/maps/search/?api=1&query=${edificio.latitud},${edificio.longitud}`} target="_blank" rel="noopener noreferrer" className="btn-map" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', justifyContent: 'center' }}>
-                      <MapPin size={15} /> Ver en Google Maps
-                    </a>
-                    <button type="button" className="btn-map btn-view-visitas" style={{ width: '100%', marginTop: '0.4rem', display: 'flex', alignItems: 'center', gap: '0.4rem', justifyContent: 'center' }} onClick={() => onViewVisitasGlobal(establecimiento.cue)}>
-                      <ClipboardList size={15} /> Ver Historial de Visitas ({visitas.length})
-                    </button>
+                    <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
                   </div>
-                ) : <p className="empty-msg">Coordenadas no disponibles.</p>}
+                  <a 
+                    href={`https://www.google.com/maps/search/?api=1&query=${edificio.latitud},${edificio.longitud}`} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 w-full py-3 bg-white border border-gray-200 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-gray-50 transition-colors"
+                  >
+                    <ExternalLink size={14} /> Abrir en Maps
+                  </a>
+                </div>
+              ) : (
+                <p className="text-xs text-gray-400 font-bold italic">Coordenadas no disponibles</p>
+              )}
+
+              <div className="pt-4 border-t border-gray-100 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-[9px] font-black text-black/30 uppercase tracking-widest">Nomenclatura</span>
+                  <span className="text-[10px] font-bold text-brand-orange bg-orange-50 px-2 py-0.5 rounded-lg border border-orange-100">{edificio?.nomenclatura || 'S/D'}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-[9px] font-black text-black/30 uppercase tracking-widest">Dirección</span>
+                  <span className="text-[10px] font-bold text-gray-600 text-right max-w-[120px] truncate" title={edificio?.direccion}>{edificio?.direccion}</span>
+                </div>
               </div>
             </div>
-
-            {otrasEscuelas.length > 0 && (
-              <div className="panel-sub-section shared-buildings">
-                <h3 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}><School size={18} color="#d97706" /> Instituciones que comparten este Edificio (CUI)</h3>
-                <div className="shared-list">
-                  {otrasEscuelas.map(e => (
-                    <div key={e.cue} className="shared-item">
-                      <span className="shared-name">{e.establecimiento}</span>
-                      <span className="badge badge-cue">CUE: {e.cue}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {notas.length > 0 && (
-              <div className="panel-sub-section">
-                <div className="section-header-flex">
-                  <h3>Notas / Expedientes Administrativos ({notas.length})</h3>
-                  
-                  {/* Barra de Filtros */}
-                  <div className="note-filters">
-                    <button className={`filter-btn ${filterStatus === 'TODOS' ? 'active' : ''}`} onClick={() => { setFilterStatus('TODOS'); setCurrentPage(1); }}>Todos</button>
-                    <button className={`filter-btn f-pendiente ${filterStatus === 'PENDIENTE' ? 'active' : ''}`} onClick={() => { setFilterStatus('PENDIENTE'); setCurrentPage(1); }}>Pendientes</button>
-                    <button className={`filter-btn f-progreso ${filterStatus === 'EN_PROGRESO' ? 'active' : ''}`} onClick={() => { setFilterStatus('EN_PROGRESO'); setCurrentPage(1); }}>En Progreso</button>
-                    <button className={`filter-btn f-finalizada ${filterStatus === 'FINALIZADA' ? 'active' : ''}`} onClick={() => { setFilterStatus('FINALIZADA'); setCurrentPage(1); }}>Finalizadas</button>
-                  </div>
-                </div>
-
-                {/* Lógica de Filtro + Paginación */}
-                {(() => {
-                  const filteredNotas = notas.filter(n => filterStatus === 'TODOS' || (n.estado || 'PENDIENTE') === filterStatus);
-                  const itemsPerPage = 10;
-                  const totalPages = Math.ceil(filteredNotas.length / itemsPerPage);
-                  const paginatedNotas = filteredNotas.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
-                  if (filteredNotas.length === 0) {
-                    return <p className="empty-msg">No hay notas con el estado "{filterStatus}".</p>;
-                  }
-
-                  return (
-                    <>
-                      <ul className="notes-list">
-                        {paginatedNotas.map(n => {
-                          const isExpanded = expandedNotaId === n.id;
-                          
-                          // Cálculo refinado de días
-                          const calcularDias = (inicioStr, cierreStr, estado) => {
-                            const inicio = new Date(inicioStr);
-                            const fin = estado === 'FINALIZADA' && cierreStr ? new Date(cierreStr) : new Date();
-                            const diff = fin - inicio;
-                            const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
-                            return Math.max(0, dias); 
-                          };
-
-                          const dias = calcularDias(n.fecha_inicio, n.fecha_cierre, n.estado);
-
-                          const getDelayClass = (d) => {
-                            if (n.estado === 'FINALIZADA') return 'delay-done'; // Gris/Verde neutro
-                            if (d <= 5) return 'delay-fast';
-                            if (d <= 15) return 'delay-medium';
-                            return 'delay-slow';
-                          };
-
-                          return (
-                            <li key={n.id} className={`note-item note-status-${n.estado ? n.estado.toLowerCase() : 'pendiente'} ${isExpanded ? 'expanded' : ''}`}>
-                              {/* Cabecera del Acordeón */}
-                              <div className="note-header" onClick={() => setExpandedNotaId(isExpanded ? null : n.id)}>
-                                <div className="note-id">
-                                  <span className="note-exp">{n.expediente}</span>
-                                  <span className={`badge-note-status ${n.estado ? n.estado.toLowerCase() : 'pendiente'}`}>
-                                    {n.estado || 'PENDIENTE'}
-                                  </span>
-                                </div>
-                                <div className="note-detail-box">
-                                  <span className="note-detail">{n.detalle}</span>
-                                  <span className={`note-days ${getDelayClass(dias)}`} style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                                    <Clock size={12} /> {n.estado === 'FINALIZADA' ? `Resuelto en ${dias} días` : `${dias} días transcurridos`}
-                                  </span>
-                                </div>
-                                <div className="note-toggle-icon">
-                                  {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                                </div>
-                              </div>
-                              
-                              {/* Contenido Expandido */}
-                              {isExpanded && (
-                                <div className="note-expanded-content">
-                                  <div className="expanded-info-grid">
-                                    <div className="expanded-info-item">
-                                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><FileText size={14} /> Descripción del Requerimiento:</label>
-                                      <p>{n.descripcion || 'Se solicita inspección técnica de urgencia para evaluar la gravedad del daño informado por la dirección.'}</p>
-                                    </div>
-                                    <div className="expanded-info-item">
-                                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Calendar size={14} /> Historial de Movimientos:</label>
-                                      <ul className="mini-timeline" style={{ paddingLeft: '0.2rem' }}>
-                                        <li style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ChevronRight size={12} color="#ff8200" /> Nota ingresada el {n.fecha_inicio}</li>
-                                        {n.estado === 'EN_PROGRESO' && <li style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ChevronRight size={12} color="#ff8200" /> Derivado a Técnico para Inspección</li>}
-                                        {n.estado === 'FINALIZADA' && <li style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><ChevronRight size={12} color="#ff8200" /> Visita completada e Informe cargado el {n.fecha_cierre || 'S/D'}</li>}
-                                      </ul>
-                                    </div>
-                                  </div>
-
-                                  <div className="note-expanded-actions">
-                                    <div className="expanded-meta">
-                                      <span>Fecha Pedido: <b>{n.fecha_inicio}</b></span>
-                                      {n.fecha_cierre && <span>Cierre: <b>{n.fecha_cierre}</b></span>}
-                                    </div>
-                                    <div className="expanded-buttons">
-                                      {n.estado === 'FINALIZADA' ? (
-                                        <button className="btn-small btn-disabled" disabled style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}><CheckCircle size={14} /> Inspección Finalizada</button>
-                                      ) : n.estado === 'EN_PROGRESO' ? (
-                                        <button className="btn-small btn-inspect in-progress" onClick={() => handleGenerarVisita(n)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                                          <FileText size={14} /> Continuar Inspección
-                                        </button>
-                                      ) : (
-                                        <button className="btn-small btn-inspect" onClick={() => handleGenerarVisita(n)} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                                          <Play size={14} /> Iniciar Inspección
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-
-                      {/* Controles de Paginación */}
-                      {totalPages > 1 && (
-                        <div className="pagination">
-                          <button className="btn-page" disabled={currentPage === 1} onClick={() => setCurrentPage(prev => prev - 1)}>Anterior</button>
-                          <span className="page-info">Página {currentPage} de {totalPages}</span>
-                          <button className="btn-page" disabled={currentPage === totalPages} onClick={() => setCurrentPage(prev => prev + 1)}>Siguiente</button>
-                        </div>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-            )}
           </div>
-        )}
 
-        {/* Mantenimiento Tab (Visitas) */}
-        {activeTab === 'visitas' && (
-          <div className="tab-pane">
-            {visitas.length === 0 ? <p className="empty-msg">No hay visitas registradas para este establecimiento.</p> : (
-              <ul className="timeline">
-                {[...visitas]
-                  .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
-                  .map((v) => (
-                  <li key={v.id} className="timeline-item">
-                    <div className="timeline-point"></div>
-                    <div className="timeline-content card-bg">
-                      <div className="timeline-header">
-                        <h4>{v.asunto}</h4>
-                        <span className="timeline-date">{v.fecha} - Técnico: {v.tecnico}</span>
-                        {v.tipo === 'OBRA' ? (
-                          <span className="badge-tipo-visita" style={{ background: '#e6fffa', color: '#047857', border: '1px solid #b2f5ea', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><HardHat size={13} /> Obra</span>
-                        ) : v.tipo === 'PATRIMONIO' ? (
-                          <span className="badge-tipo-visita" style={{ background: '#eef2ff', color: '#3730a3', border: '1px solid #e0e7ff', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Box size={13} /> Patrimonio</span>
-                        ) : v.tipo === 'MODULARES' ? (
-                          <span className="badge-tipo-visita" style={{ background: '#fffbeb', color: '#b45309', border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><Package size={13} /> Módulo</span>
-                        ) : v.expediente ? (
-                          <span className="badge-tipo-visita ticket" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={13} /> Atiende Nota</span>
-                        ) : (
-                          <span className="badge-tipo-visita audit" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}><CheckSquare size={13} /> Auditoría General</span>
-                        )}
-                      </div>
-                      {v.expediente && <span className="timeline-exp">Exp / Nota: {v.expediente}</span>}
-                      <p className="timeline-comentarios">{v.comentarios}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-
-        {/* Módulos Tab (Solicitudes) */}
-        {activeTab === 'modulos' && (
-          <div className="tab-pane">
-            {solicitudes.length === 0 ? <p className="empty-msg">No hay solicitudes de módulos registradas.</p> : (
-              <div className="visitas-grid">
-                {solicitudes.map(s => (
-                  <div key={s.id} className="info-card card-bg">
-                    <div className="timeline-header">
-                      <h4>Solicitud de {s.tipo_solicitud}</h4>
-                      <span className="timeline-date">Solicitado: {s.fecha_solicitud}</span>
-                    </div>
-                    <div className="solicitud-items">
-                      <label>Items Solicitados:</label>
-                      <ul>
-                        {s.items.map((it, idx) => (
-                          <li key={idx} className="danger-item" style={{ color: '#2d3748' }}>
-                            🔹 {it.articulo} (Cant: {it.cantidad}) - <span className="status-badge entregado">{it.estado}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                    <p style={{ marginTop: '0.5rem', fontSize: '0.85rem', color: '#718096' }}>Origen: {s.origen}</p>
+          {/* Shared Buildings Section */}
+          {otrasEscuelas.length > 0 && (
+            <div className="bg-amber-50/50 rounded-3xl shadow-sm border border-amber-100 overflow-hidden">
+              <div className="px-6 py-4 border-b border-amber-100">
+                <h3 className="text-[10px] font-black text-amber-700 uppercase tracking-widest flex items-center gap-2">
+                  <School size={14} />
+                  CUI Compartido
+                </h3>
+              </div>
+              <div className="p-4 space-y-2">
+                {otrasEscuelas.map(e => (
+                  <div key={e.cue} className="bg-white/80 p-3 rounded-xl border border-amber-100 flex flex-col gap-1">
+                    <span className="text-[11px] font-black text-black leading-tight">{e.establecimiento}</span>
+                    <span className="text-[9px] font-bold text-amber-600 uppercase tracking-widest">CUE: {e.cue}</span>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
 
-        {/* Obras Tab */}
-        {activeTab === 'obras' && (
-          <div className="tab-pane">
-            <div className="section-header-flex" style={{ marginBottom: '1.25rem' }}>
-              <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.4rem' }}><HardHat size={18} /> Plan de Obras y Mejoras ({obras.length})</h3>
-              <button 
-                className="btn-small btn-inspect" 
-                style={{ background: showObraForm ? '#e53e3e' : '#38a169', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
-                onClick={() => setShowObraForm(!showObraForm)}
+        {/* Main Content Area - Right Side */}
+        <div className="lg:col-span-3 space-y-6">
+          
+          {/* Tabs Navigation */}
+          <div className="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
+            {[
+              { id: 'resumen', label: 'Resumen' },
+              { id: 'visitas', label: `Mantenimiento (${visitas.length})` },
+              { id: 'modulos', label: `Módulos (${solicitudes.length})` },
+              { id: 'obras', label: `Obras (${obras.length})` },
+              { id: 'fotos', label: 'Planos/Fotos' },
+              { id: 'patrimonio', label: `Patrimonio (${inventario.length})` }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                  activeTab === tab.id 
+                    ? 'bg-brand-orange text-white shadow-md shadow-orange-100' 
+                    : 'text-gray-400 hover:text-black hover:bg-gray-50'
+                }`}
               >
-                {showObraForm ? <X size={14} /> : <Plus size={14} />}
-                <span>{showObraForm ? 'Cancelar' : 'Registrar Nueva Obra'}</span>
+                {tab.label}
               </button>
-            </div>
+            ))}
+          </div>
 
-            {showObraForm && (
-              <div className="info-card card-bg" style={{ marginBottom: '1.5rem', border: '2px solid #38a169', background: '#f0fff4' }}>
-                <h4 style={{ margin: 0 }}>Cargar Nueva Obra para este CUE</h4>
-                <div className="form-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginTop: '0.75rem' }}>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Nombre de Obra:</label> <input type="text" placeholder="Ej: Refacción Techos" style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Empresa adjudicada:</label> <input type="text" placeholder="Ej: Constructora S.A." style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Monto del Contrato:</label> <input type="text" placeholder="Ej: $ 12.000.000" style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Fecha Inicio Estimada:</label> <input type="date" style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Fecha Fin Estimada:</label> <input type="date" style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Expediente Origen:</label> <input type="text" placeholder="Ej: 0637/24" style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group"><label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Nº Resolución:</label> <input type="text" placeholder="Ej: RES-0842/26" style={{ width: '100%', padding: '0.4rem', border: '1px solid #cbd5e0', borderRadius: '4px' }} /></div>
-                  <div className="form-group">
-                    <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>Prioridad:</label>
-                    <select style={{ width: '100%', padding: '0.45rem', border: '1px solid #cbd5e0', borderRadius: '4px', background: '#fff' }}>
-                      <option value="BAJA">Baja</option>
-                      <option value="NORMAL" selected>Normal</option>
-                      <option value="ALTA">Alta</option>
-                      <option value="URGENTE">Urgente</option>
-                    </select>
+          {/* Tab Panes */}
+          <div className="min-h-[400px]">
+            {activeTab === 'resumen' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-300">
+                
+                {/* Infrastructure Details */}
+                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-8">
+                  <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-orange-50 text-brand-orange flex items-center justify-center">
+                      <Building2 size={16} />
+                    </div>
+                    Infraestructura Básica
+                  </h3>
+                  
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Conexión Gas</label>
+                      <p className="text-sm font-bold text-black flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${edificio?.gas?.includes('SI') ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
+                        {edificio?.gas || 'S/D'}
+                      </p>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Suministro Agua</label>
+                      <p className="text-sm font-bold text-black flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${edificio?.agua?.includes('SI') ? 'bg-emerald-500' : 'bg-red-500'}`}></span>
+                        {edificio?.agua || 'S/D'}
+                      </p>
+                    </div>
                   </div>
+
+                  {edificio?.superficie_terreno > 0 && (
+                    <div className="pt-6 border-t border-gray-100 space-y-4">
+                      <div className="flex justify-between items-end">
+                        <label className="text-[9px] font-black text-black/30 uppercase tracking-widest">Ocupación del Terreno</label>
+                        <span className="text-xs font-black text-black">{Math.round((edificio.superficie_edificada / edificio.superficie_terreno) * 100)}%</span>
+                      </div>
+                      <div className="h-3 w-full bg-gray-100 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-brand-orange rounded-full shadow-[0_0_12px_rgba(254,130,4,0.3)] transition-all duration-1000"
+                          style={{ width: `${(edificio.superficie_edificada / edificio.superficie_terreno) * 100}%` }}
+                        ></div>
+                      </div>
+                      <div className="flex gap-4">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-brand-orange"></div>
+                          <span className="text-[10px] font-bold text-black/60 uppercase tracking-tighter">Edificado: {edificio.superficie_edificada} m²</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-gray-300"></div>
+                          <span className="text-[10px] font-bold text-black/60 uppercase tracking-tighter">Libre: {edificio.superficie_libre} m²</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <button className="btn-small btn-inspect" style={{ width: '100%', marginTop: '1rem', background: '#38a169', justifyContent: 'center' }} onClick={() => setShowObraForm(false)}>
-                  💾 Guardar Obra en CUE
-                </button>
+
+                {/* Administrative Notes Summary */}
+                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+                  <div className="flex justify-between items-center mb-2">
+                    <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                        <FileText size={16} />
+                      </div>
+                      Gestión Administrativa
+                    </h3>
+                    <div className="flex gap-1">
+                      {['PENDIENTE', 'EN_PROGRESO', 'FINALIZADA'].map(status => {
+                        const count = notas.filter(n => (n.estado || 'PENDIENTE') === status).length;
+                        if (count === 0) return null;
+                        return (
+                          <span key={status} className={`text-[8px] font-black px-2 py-0.5 rounded-lg border ${
+                            status === 'PENDIENTE' ? 'bg-red-50 text-red-600 border-red-100' :
+                            status === 'EN_PROGRESO' ? 'bg-amber-50 text-amber-600 border-amber-100' :
+                            'bg-emerald-50 text-emerald-600 border-emerald-100'
+                          }`}>
+                            {count}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                    {notas.length === 0 ? (
+                      <p className="text-xs text-gray-400 font-bold italic py-10 text-center">Sin expedientes registrados</p>
+                    ) : (
+                      notas.slice(0, 5).map(n => (
+                        <div key={n.id} className="p-4 bg-gray-50/50 rounded-2xl border border-gray-100 group hover:border-brand-orange/30 transition-colors">
+                          <div className="flex justify-between items-start mb-2">
+                            <span className="text-[10px] font-black text-black group-hover:text-brand-orange transition-colors">{n.expediente}</span>
+                            <span className={`text-[8px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-widest ${
+                              (n.estado || 'PENDIENTE') === 'PENDIENTE' ? 'bg-red-100 text-red-700' :
+                              (n.estado || 'PENDIENTE') === 'EN_PROGRESO' ? 'bg-amber-100 text-amber-700' :
+                              'bg-emerald-100 text-emerald-700'
+                            }`}>
+                              {n.estado || 'PENDIENTE'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-bold text-gray-500 line-clamp-1">{n.detalle}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  
+                  {notas.length > 5 && (
+                    <button 
+                      onClick={() => setActiveTab('visitas')}
+                      className="w-full py-3 text-[10px] font-black text-brand-orange uppercase tracking-widest hover:underline"
+                    >
+                      Ver todos los expedientes ({notas.length})
+                    </button>
+                  )}
+                </div>
               </div>
             )}
 
-            {obras.length === 0 ? <p className="empty-msg">No hay obras registradas para este establecimiento.</p> : (
-              <div className="visitas-grid">
-                {obras.map(o => (
-                  <div key={o.id} className="info-card card-bg">
-                    <div className="timeline-header">
-                      <h4>{o.nombre}</h4>
-                      <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                        <span className={`status-badge ${o.prioridad === 'URGENTE' || o.prioridad === 'ALTA' ? 'danger' : 'regular'}`} style={{ whiteSpace: 'nowrap', fontStyle: 'normal', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <AlertTriangle size={12} /> {o.prioridad || 'NORMAL'}
-                        </span>
-                        <span className={`status-badge ${o.estado === 'EJECUCIÓN' ? 'entregado' : 'regular'}`} style={{ whiteSpace: 'nowrap' }}>
-                          {o.estado}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="timeline-comentarios" style={{ fontSize: '0.88rem', color: '#4a5568', margin: 0 }}>Empresa: <b>{o.empresa}</b></p>
-                    <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.2rem', marginBottom: '0.5rem' }}>
-                      {o.expediente_origen && <span style={{ fontSize: '0.75rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={12} /> Exp: <b>{o.expediente_origen}</b></span>}
-                      {o.resolucion && <span style={{ fontSize: '0.75rem', color: '#718096', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={12} /> Res: <b>{o.resolucion}</b></span>}
-                    </div>
-                    
-                    <div className="surface-stats" style={{ marginTop: '0.5rem' }}>
-                      <label style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <span>Avance de Obra</span>
-                        <b>{o.avance_porcentaje}%</b>
-                      </label>
-                      <div className="progress-bar-container">
-                        <div className="progress-fill occupied" style={{ width: `${o.avance_porcentaje}%`, background: 'linear-gradient(to right, #38a169, #48bb78)' }}></div>
-                      </div>
-                    </div>
+            {/* Maintenance / Timeline Tab */}
+            {activeTab === 'visitas' && (
+              <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 animate-in fade-in duration-300">
+                <div className="flex justify-between items-center mb-8">
+                  <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-3">
+                    <ClipboardList size={18} className="text-brand-orange" />
+                    Historial de Mantenimiento e Inspección
+                  </h3>
+                  <button 
+                    onClick={() => onViewVisitasGlobal(establecimiento.cue)}
+                    className="text-[10px] font-black text-brand-orange uppercase tracking-widest flex items-center gap-2 hover:underline"
+                  >
+                    Ver Vista Cronológica <ExternalLink size={12} />
+                  </button>
+                </div>
 
-                    {/* Hitos de Inspección */}
-                    {o.controles && (
-                      <div className="obras-controles" style={{ marginTop: '1.25rem', borderTop: '1px dashed #edf2f7', paddingTop: '0.75rem' }}>
-                        <label style={{ fontSize: '0.82rem', color: '#4a5568', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '0.6rem' }}><CheckSquare size={14} /> Control de Inspecciones (Hitos)</label>
-                        <div className="hitos-timeline" style={{ display: 'flex', justifyContent: 'space-between', position: 'relative', padding: '0 0.5rem' }}>
-                          <div className="hitos-line" style={{ position: 'absolute', top: '10px', left: '12%', right: '12%', height: '2px', background: '#e2e8f0', zIndex: 0 }}></div>
-                          {o.controles.map((c, idx) => (
-                            <div key={idx} className="hito-item" style={{ textAlign: 'center', flex: 1, zIndex: 1, position: 'relative' }}>
-                              <div className={`hito-dot ${c.estado === 'REALIZADO' ? 'done' : 'pending'}`} style={{ 
-                                width: '20px', height: '20px', borderRadius: '50%', 
-                                background: c.estado === 'REALIZADO' ? '#38a169' : '#fff', 
-                                border: `2px solid ${c.estado === 'REALIZADO' ? '#38a169' : '#cbd5e0'}`, 
-                                margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                color: '#fff', fontSize: '0.7rem', fontWeight: 'bold'
-                              }}>
-                                {c.estado === 'REALIZADO' ? '✓' : ''}
+                <div className="relative pl-8 space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-gray-100">
+                  {visitas.length === 0 ? (
+                    <p className="text-center py-20 text-gray-400 font-bold italic">No hay visitas registradas aún.</p>
+                  ) : (
+                    [...visitas].sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).map((v) => (
+                      <div key={v.id} className="relative group">
+                        <div className="absolute -left-[27px] top-1 w-4 h-4 rounded-full bg-white border-4 border-brand-orange group-hover:scale-125 transition-transform z-10 shadow-sm"></div>
+                        <div className="bg-gray-50/50 p-6 rounded-2xl border border-gray-100 group-hover:bg-white group-hover:shadow-md group-hover:border-orange-100 transition-all">
+                          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+                            <h4 className="text-sm font-black text-black group-hover:text-brand-orange transition-colors">{v.asunto}</h4>
+                            <div className="flex items-center gap-3">
+                              <span className="text-[10px] font-black text-black/30 uppercase tracking-widest flex items-center gap-1">
+                                <Calendar size={12} /> {v.fecha}
+                              </span>
+                              <span className={`text-[9px] font-black px-2 py-1 rounded-lg border uppercase tracking-widest ${
+                                v.tipo === 'OBRA' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                v.tipo === 'PATRIMONIO' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' :
+                                'bg-gray-100 text-gray-600 border-gray-200'
+                              }`}>
+                                {v.tipo}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-[13px] font-medium text-gray-600 leading-relaxed italic mb-4">"{v.comentarios}"</p>
+                          <div className="flex items-center gap-2 pt-4 border-t border-gray-200/50 text-[10px] font-black text-black/40 uppercase tracking-widest">
+                            <UserCircle size={14} /> Técnico: {v.tecnico}
+                            {v.expediente && <span className="ml-auto text-brand-orange">Exp: {v.expediente}</span>}
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Modules Tab */}
+            {activeTab === 'modulos' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in duration-300">
+                {solicitudes.length === 0 ? (
+                  <div className="col-span-full bg-white p-20 rounded-3xl border border-gray-100 text-center">
+                    <Package size={40} className="text-gray-200 mx-auto mb-4" />
+                    <p className="text-gray-400 font-bold italic">No hay solicitudes de módulos mobiliarios registradas.</p>
+                  </div>
+                ) : (
+                  solicitudes.map(s => (
+                    <div key={s.id} className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6">
+                      <div className="flex justify-between items-start">
+                        <div className="space-y-1">
+                          <h4 className="text-sm font-black text-black uppercase tracking-tight">Solicitud {s.tipo_solicitud}</h4>
+                          <p className="text-[10px] font-black text-black/30 uppercase tracking-widest">{s.fecha_solicitud} • Origen: {s.origen}</p>
+                        </div>
+                        <span className="bg-amber-50 text-amber-600 text-[9px] font-black px-2 py-1 rounded-lg border border-amber-100 uppercase tracking-widest">En Trámite</span>
+                      </div>
+                      <div className="space-y-3">
+                        <label className="text-[9px] font-black text-black/30 uppercase tracking-widest flex items-center gap-2"><Box size={12} /> Detalle de Items</label>
+                        <div className="space-y-2">
+                          {s.items.map((it, idx) => (
+                            <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                              <span className="text-[11px] font-bold text-gray-700">{it.articulo}</span>
+                              <div className="flex items-center gap-3">
+                                <span className="text-[10px] font-black text-black bg-white px-2 py-0.5 rounded-lg border border-gray-200">{it.cantidad} un.</span>
+                                <span className="text-[8px] font-black text-emerald-600 uppercase tracking-widest">{it.estado}</span>
                               </div>
-                              <span style={{ fontSize: '0.68rem', display: 'block', marginTop: '0.35rem', fontWeight: 600, color: c.estado === 'REALIZADO' ? '#2d3748' : '#a0aec0' }}>{c.hito}</span>
-                              {c.fecha_visita && <span style={{ fontSize: '0.6rem', color: '#718096', display: 'block' }}>{c.fecha_visita}</span>}
                             </div>
                           ))}
                         </div>
-
-                        {/* Botón rápido de Acción si hay pendientes */}
-                        {o.controles.some(c => c.estado === 'PENDIENTE') && (
-                          <button className="btn-small btn-inspect" style={{ width: '100%', justifyContent: 'center', marginTop: '0.75rem', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                            <Plus size={13} /> Registrar Siguiente Visita de Control
-                          </button>
-                        )}
                       </div>
-                    )}
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
 
-                    <div className="note-expanded-actions" style={{ marginTop: '1rem', paddingTop: '0.75rem' }}>
-                      <div className="expanded-meta">
-                        <span>Inicio: <b>{o.fecha_inicio}</b></span>
-                        <span>Fin Est.: <b>{o.fecha_fin_estimada}</b></span>
+            {/* Obras Tab */}
+            {activeTab === 'obras' && (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-xs font-black text-black uppercase tracking-widest flex items-center gap-3">
+                    <HardHat size={18} className="text-brand-orange" />
+                    Plan de Obras y Mejoras Edilicias
+                  </h3>
+                  <button 
+                    onClick={() => setShowObraForm(!showObraForm)}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
+                      showObraForm ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-brand-orange text-white'
+                    }`}
+                  >
+                    {showObraForm ? <X size={14} /> : <Plus size={14} />}
+                    {showObraForm ? 'Cancelar' : 'Nueva Obra'}
+                  </button>
+                </div>
+
+                {showObraForm && (
+                  <div className="bg-emerald-50 p-8 rounded-3xl border-2 border-emerald-100 animate-in zoom-in-95 duration-300">
+                    <h4 className="text-sm font-black text-emerald-800 uppercase tracking-tight mb-6">Registrar Nueva Intervención</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black text-emerald-700 uppercase tracking-widest">Nombre de la Obra</label>
+                        <input type="text" className="w-full bg-white border-emerald-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:ring-emerald-500" placeholder="Ej: Refacción Cubiertas" />
                       </div>
-                      <span style={{ fontWeight: 700, color: '#2d3748' }}>{o.monto}</span>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black text-emerald-700 uppercase tracking-widest">Empresa Adjudicataria</label>
+                        <input type="text" className="w-full bg-white border-emerald-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:ring-emerald-500" placeholder="Nombre S.A." />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[9px] font-black text-emerald-700 uppercase tracking-widest">Monto Total</label>
+                        <input type="text" className="w-full bg-white border-emerald-100 rounded-xl px-4 py-2.5 text-xs font-bold focus:ring-emerald-500" placeholder="$ 0.000.000" />
+                      </div>
+                    </div>
+                    <button className="mt-8 w-full py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100">
+                      💾 Guardar Plan de Obra
+                    </button>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {obras.length === 0 ? (
+                    <div className="col-span-full bg-white p-20 rounded-3xl border border-gray-100 text-center">
+                      <HardHat size={40} className="text-gray-200 mx-auto mb-4" />
+                      <p className="text-gray-400 font-bold italic">No hay obras activas en este CUE.</p>
+                    </div>
+                  ) : (
+                    obras.map(o => (
+                      <div key={o.id} className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 space-y-6 group hover:border-brand-orange/30 transition-all">
+                        <div className="flex justify-between items-start">
+                          <h4 className="text-sm font-black text-black group-hover:text-brand-orange transition-colors uppercase tracking-tight">{o.nombre}</h4>
+                          <span className={`text-[8px] font-black px-2 py-1 rounded-lg border uppercase tracking-widest ${
+                            o.estado === 'EJECUCIÓN' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'
+                          }`}>
+                            {o.estado}
+                          </span>
+                        </div>
+                        
+                        <div className="flex gap-4 items-center">
+                          <div className="flex-1 space-y-2">
+                            <div className="flex justify-between items-end">
+                              <span className="text-[9px] font-black text-black/30 uppercase tracking-widest">Avance Físico</span>
+                              <span className="text-[10px] font-black text-black">{o.avance_porcentaje}%</span>
+                            </div>
+                            <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${o.avance_porcentaje}%` }}></div>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-[9px] font-black text-black/30 uppercase tracking-widest block">Monto</span>
+                            <span className="text-sm font-black text-black">{o.monto}</span>
+                          </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-100 grid grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <span className="text-[8px] font-black text-black/30 uppercase tracking-widest block">Expediente Origen</span>
+                            <span className="text-[10px] font-bold text-gray-600">{o.expediente_origen || 'S/D'}</span>
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[8px] font-black text-black/30 uppercase tracking-widest block">Empresa</span>
+                            <span className="text-[10px] font-bold text-gray-600 truncate block">{o.empresa}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Photos Tab */}
+            {activeTab === 'fotos' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in fade-in duration-300">
+                <div className="space-y-4">
+                  <h4 className="text-[10px] font-black text-black uppercase tracking-widest px-2">Fachada Institucional</h4>
+                  <div className="bg-white p-3 rounded-3xl shadow-sm border border-gray-100 group">
+                    <div className="aspect-video rounded-2xl overflow-hidden bg-gray-100 border border-gray-200">
+                      <img src={fachadaImg} alt="Fachada" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
                     </div>
                   </div>
-                ))}
+                </div>
+                <div className="space-y-4">
+                  <h4 className="text-[10px] font-black text-black uppercase tracking-widest px-2">Plano de Arquitectura</h4>
+                  <div className="bg-white p-3 rounded-3xl shadow-sm border border-gray-100 group">
+                    <div className="aspect-video rounded-2xl overflow-hidden bg-gray-100 border border-gray-200 p-8">
+                      <img src={planoImg} alt="Plano" className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-700" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Patrimonio Tab */}
+            {activeTab === 'patrimonio' && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in fade-in duration-300">
+                {inventario.length === 0 ? (
+                  <div className="col-span-full bg-white p-20 rounded-3xl border border-gray-100 text-center">
+                    <Box size={40} className="text-gray-200 mx-auto mb-4" />
+                    <p className="text-gray-400 font-bold italic">No hay inventario patrimonial registrado para este CUE.</p>
+                  </div>
+                ) : (
+                  inventario.map(p => (
+                    <div key={p.id} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 space-y-4 flex flex-col group">
+                      <div className="flex justify-between items-start">
+                        <div className="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-orange-50 group-hover:text-brand-orange transition-colors">
+                          <Package size={20} />
+                        </div>
+                        <span className={`text-[8px] font-black px-2 py-1 rounded-lg border uppercase tracking-widest ${
+                          p.estado === 'BUENO' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100'
+                        }`}>
+                          {p.estado}
+                        </span>
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="text-sm font-black text-black leading-tight mb-1">{p.articulo}</h4>
+                        <p className="text-[9px] font-black text-black/30 uppercase tracking-widest">ID: {p.patrimonio_id}</p>
+                      </div>
+                      <div className="pt-4 border-t border-gray-100">
+                        <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500">
+                          <MapPin size={12} className="text-brand-orange" />
+                          <span>{p.ubicacion || 'Sin ubicación'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             )}
           </div>
-        )}
-
-        {/* Fotos/Planos Tab */}
-        {activeTab === 'fotos' && (
-          <div className="tab-pane">
-            <div className="fotos-grid">
-              <div className="foto-item card-bg">
-                <div className="timeline-header">
-                  <h4>Frente / Fachada Principal</h4>
-                </div>
-                <img src={fachadaImg} alt="Fachada Escuela" className="img-gallery" />
-              </div>
-              <div className="foto-item card-bg">
-                <div className="timeline-header">
-                  <h4>Plano Esquematico</h4>
-                </div>
-                <img src={planoImg} alt="Plano Esquematico" className="img-gallery" />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Patrimonio Tab */}
-        {activeTab === 'patrimonio' && (
-          <div className="tab-pane">
-            {inventario.length === 0 ? <p className="empty-msg">No hay inventario registrado.</p> : (
-              <div className="visitas-grid">
-                {inventario.map(p => (
-                  <div key={p.id} className="info-card card-bg">
-                    <div className="timeline-header" style={{ alignItems: 'flex-start' }}>
-                      <h4 style={{ margin: 0 }}>{p.articulo}</h4>
-                      <span className={`status-badge ${p.estado === 'BUENO' ? 'entregado' : p.estado === 'PARA_REPARAR' ? 'regular' : 'danger'}`} style={{ whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: p.estado === 'BUENO' ? '#10b981' : p.estado === 'PARA_REPARAR' ? '#f59e0b' : '#ef4444' }}></span>
-                        {p.estado === 'BUENO' ? 'EN ESCUELA' : p.estado === 'PARA_REPARAR' ? 'RETIRADO (Taller)' : 'DE BAJA'}
-                      </span>
-                    </div>
-                    
-                    <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                      <p style={{ fontSize: '0.85rem', color: '#4a5568' }}>📍 Ubicación: <b>{p.ubicacion || 'S/D'}</b></p>
-                      <p style={{ fontSize: '0.82rem', color: '#718096' }}>ID Patrimonio: <b>{p.patrimonio_id}</b></p>
-                      {p.fecha_retiro && <p style={{ fontSize: '0.82rem', color: '#718096' }}>Fecha Retiro: {p.fecha_retiro}</p>}
-                    </div>
-
-                    {p.expediente && (
-                      <div style={{ marginTop: '0.6rem', background: '#fffbeb', padding: '0.5rem', borderRadius: '6px', border: '1px solid #fef3c7', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <FileText size={14} color="#b45309" /> <span style={{ fontSize: '0.8rem', color: '#b45309', fontWeight: 600 }}>Vinculado a Nota: {p.expediente}</span>
-                      </div>
-                    )}
-
-                    {p.comentarios && (
-                      <p style={{ fontStyle: 'italic', fontSize: '0.8rem', color: '#718096', marginTop: '0.6rem', background: '#f7fafc', padding: '0.5rem', borderRadius: '6px' }}>
-                        "{p.comentarios}"
-                      </p>
-                    )}
-
-                    <div style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid #edf2f7', display: 'flex', gap: '0.5rem' }}>
-                      {p.estado === 'BUENO' ? (
-                        <>
-                          <button className="btn-small btn-inspect" style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><FileText size={13} /> Enviar a Reparar</button>
-                          <button className="btn-small" style={{ flex: 1, justifyContent: 'center', fontSize: '0.75rem', background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', display: 'flex', alignItems: 'center', gap: '0.25rem' }}><X size={13} /> Dar de Baja</button>
-                        </>
-                      ) : p.estado === 'PARA_REPARAR' ? (
-                        <button className="btn-small btn-inspect entregado" style={{ width: '100%', justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.3rem' }}><RotateCcw size={14} /> Registrar Retorno de Taller</button>
-                      ) : (
-                        <button className="btn-small btn-disabled" disabled style={{ width: '100%', justifyContent: 'center', display: 'flex', alignItems: 'center', gap: '0.3rem' }}><Lock size={14} /> Bien de Baja Definitiva</button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -1,302 +1,41 @@
-/* src/components/VisitaForm.css */
+/* b:\necesidades_edilicias\src\components\VisitaForm.css */
 
-.form-container {
-  width: 100%;
-  max-width: 900px;
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 2rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.03);
-  margin: 1.5rem auto;
-  animation: fadeIn 0.4s ease-out;
+/* Custom radio styles and animations for the checklist */
+.peer:checked + label {
+  transform: scale(0.98);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
-.form-header {
-  border-bottom: 1px solid #f1f3f5;
-  padding-bottom: 1.25rem;
-  margin-bottom: 2rem;
+/* Scrollbar for long forms */
+.custom-form-scroll::-webkit-scrollbar {
+  width: 6px;
 }
 
-.header-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.custom-form-scroll::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.form-header h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #1a1a1c;
-}
-
-/* Switch Toggle */
-.offline-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: #f8f9fa;
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  border: 1px solid #e2e8f0;
-}
-
-.offline-status {
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.offline-status.offline { color: #e53e3e; }
-.offline-status.online { color: #38a169; }
-
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 36px;
-  height: 20px;
-}
-
-.switch input { opacity: 0; width: 0; height: 0; }
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background-color: #cbd5e0;
-  transition: .4s;
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 14px; width: 14px;
-  left: 3px; bottom: 3px;
-  background-color: white;
-  transition: .4s;
-}
-
-input:checked + .slider { background-color: #e53e3e; }
-input:checked + .slider:before { transform: translateX(16px); }
-
-.slider.round { border-radius: 34px; }
-.slider.round:before { border-radius: 50%; }
-
-.subtitle {
-  font-size: 0.9rem;
-  color: #6c757d;
-  margin-top: 0.25rem;
-}
-
-.custom-form {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-.form-section {
-  border: 1px solid #eef2f6;
-  border-radius: 12px;
-  padding: 1.5rem;
-  background: #f8f9fa;
-}
-
-.form-section h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #ff8200;
-  margin-bottom: 1.25rem;
-}
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.25rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.form-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #4b5563;
-}
-
-.form-group input, .form-group select, .form-group textarea {
-  padding: 0.75rem 1rem;
-  border: 1px solid #e1e5e9;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  background: #ffffff;
-  transition: all 0.2s;
-}
-
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-  outline: none;
-  border-color: #ff8200;
-  box-shadow: 0 0 0 3px rgba(255, 130, 0, 0.1);
-}
-
-/* Checklist Grid */
-.checklist-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1rem;
-}
-
-.checklist-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 1rem;
-  background: #ffffff;
+.custom-form-scroll::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
   border-radius: 10px;
-  border: 1px solid #eef2f6;
 }
 
-.checklist-item label {
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #1a1a1c;
+/* Transitions for inputs */
+input, select, textarea {
+  transition: all 0.2s ease-in-out;
 }
 
-.select-status {
-  padding: 0.4rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border: 1px solid #e2e8f0;
-  cursor: pointer;
-  outline: none;
+input:focus, select:focus, textarea:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(254, 130, 4, 0.1);
 }
 
-.select-status.tiene { background: #e6fffa; color: #233831; border-color: #b2f5ea; }
-.select-status.regular { background: #fffaf0; color: #744210; border-color: #fbd38d; }
-.select-status.falta { background: #fff5f5; color: #742a2a; border-color: #feb2b2; }
-
-/* Footer Acciones */
-.form-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #f1f3f5;
+/* Button hover effects */
+button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.btn-cancel {
-  padding: 0.75rem 1.5rem;
-  background: #f8f9fa;
-  border: 1px solid #e1e5e9;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: #4b5563;
-}
-
-.btn-cancel:hover { background: #eef2f6; }
-
-.btn-save {
-  padding: 0.75rem 1.75rem;
-  background: #ff8200;
-  color: #ffffff;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.9rem;
-  box-shadow: 0 4px 12px rgba(255, 130, 0, 0.15);
-}
-
-.btn-save:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(255, 130, 0, 0.2);
-}
-
-/* Mobiliario Dinámico */
-.mobiliario-add-row {
-  display: flex;
-  gap: 1rem;
-  align-items: flex-end;
-  margin-bottom: 1.5rem;
-}
-
-.flex-2 { flex: 2; }
-.flex-1 { flex: 1; }
-
-.btn-add-item {
-  padding: 0.75rem 1rem;
-  background: #f8f9fa;
-  border: 1px solid #e1e5e9;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: #2b3674;
-  cursor: pointer;
-  transition: all 0.2s;
-  height: 42px; /* Alinear con inputs */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-add-item:hover {
-  background: #eef2f6;
-  border-color: #ff8200;
-  color: #ff8200;
-}
-
-/* Mini Tabla de Items */
-.mobiliario-list {
-  background: #ffffff;
-  border: 1px solid #eef2f6;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.mini-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.mini-table th {
-  background: #f8f9fa;
-  text-align: left;
-  padding: 0.75rem;
-  font-weight: 600;
-  color: #4a5568;
-}
-
-.mini-table td {
-  padding: 0.75rem;
-  border-top: 1px solid #f1f3f5;
-  color: #1a1a1c;
-}
-
-.badge-accion {
-  padding: 0.2rem 0.6rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.badge-accion.reparar { background: #fffdf1; color: #b7791f; border: 1px solid #faf089; }
-.badge-accion.retirar { background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; }
-.badge-accion.solicitar { background: #ebf8ff; color: #2b6cb0; border: 1px solid #90cdf4; }
-
-.btn-delete {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0.25rem;
-  border-radius: 4px;
-}
-
-.btn-delete:hover {
-  background: #fff5f5;
-}
-
-@media (max-width: 768px) {
-  .mobiliario-add-row { flex-direction: column; align-items: stretch; }
-  .btn-add-item { width: 100%; }
+/* Radio button hover */
+label.cursor-pointer:hover {
+  filter: brightness(0.98);
 }

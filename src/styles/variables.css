@@ -1,15 +1,38 @@
 :root {
-  --bg-color: #ffffff;
-  --surface-color: #f8f9fa;
-  --primary-color: #ff8200; /* Naranja Institucional */
-  --primary-glow: rgba(255, 130, 0, 0.15);
-  --accent-color: #484a4e; /* Gris Detalles */
+  /* Colors */
+  --bg-color: #fcfcfc;
+  --surface-color: #ffffff;
+  --primary-color: #FE8204; /* Naranja Institucional */
+  --primary-glow: rgba(254, 130, 4, 0.15);
+  --accent-color: #1a1a1c; /* Pure Black */
   --text-main: #1a1a1c; /* Negro */
-  --text-muted: #484a4e; /* Gris */
+  --text-muted: #64748b; /* Slate Refinado */
   --text-light: #ffffff; /* Blanco */
-  --border-color: rgba(72, 74, 78, 0.1);
+  --border-color: rgba(0, 0, 0, 0.05);
   --glass-bg: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(72, 74, 78, 0.12);
+  --glass-border: rgba(254, 130, 4, 0.1);
+
+  /* Typography */
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xs: 0.7rem;
+  --font-size-sm: 0.8rem;
+  --font-size-base: 0.95rem;
+  --font-size-lg: 1.1rem;
+  --font-size-xl: 1.5rem;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Borders & Shadows */
+  --border-radius-sm: 6px;
+  --border-radius-md: 12px;
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+
   --transition-speed: 0.3s;
 }
+

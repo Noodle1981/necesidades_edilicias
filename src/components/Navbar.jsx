@@ -40,15 +40,7 @@ export default function Navbar({ currentView, onNavigate }) {
               Establecimientos
             </a>
           </li>
-          <li>
-            <a 
-              href="#" 
-              className={currentView === 'dashboard' ? 'active' : ''} 
-              onClick={(e) => { e.preventDefault(); onNavigate('dashboard'); }}
-            >
-              Dashboard
-            </a>
-          </li>
+
           <li>
             <a 
               href="#" 
